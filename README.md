@@ -2,7 +2,7 @@
 
 A full-width scrolling microsite of the Ènvoque Tenant Handbook, "Your Leasing Journey Reimagined", in the style of the Brand Guide and Landlord Handbook journeys. Hero colour is Property Management Ivy Green, measured from the print book.
 
-**Status: Stage B complete (intro, The meaning of Ènvoque, Welcome, Meet your leasing journey, Get ready to rent and how to apply).** Built one chapter at a time, each verified before the next. The print replica lives in the sibling repo `envoque-tenant-handbook`.
+**Status: complete. All 13 print sheets (24 pages) are carried: intro, The meaning of Ènvoque, Welcome, Meet your leasing journey, The fundamentals, Who you deal with, Real talk, Tenant power moves, Tenant myth busters, Jargon and lingo, Vacating like a legend, and the back cover.** Built one chapter at a time, each verified before the next. The print replica lives in the sibling repo `envoque-tenant-handbook`.
 
 ## Source and copy
 Copy follows the printed handbook, every word carried. Typos are corrected and em and en dashes become full stops or commas. Every change is logged in `corrections.md` (kept outside the public repo until approved).

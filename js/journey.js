@@ -6,7 +6,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
   /* ---------- chapter rail ---------- */
-  const secs = $$("main > section[data-name], main > footer[data-name]");
+  const secs = $$("main > section[data-name]");
   const rail = $(".rail");
   rail.innerHTML = secs.map(s => `<a href="#${s.id}" aria-label="${s.dataset.title}"><span>${s.dataset.name}</span></a>`).join("");
   const railA = $$("a", rail);
@@ -89,6 +89,83 @@
     }
     $$("#ready input").forEach(b => b.addEventListener("change", update));
     update();
+  })();
+
+
+  /* ---------- who you deal with: a proper tab set (click, arrow keys, home/end) ---------- */
+  (function () {
+    const tabs = $$("#who [role=tab]"), panes = $$("#who [role=tabpanel]");
+    if (!tabs.length) return;
+    function pick(i, focus) {
+      tabs.forEach((t, k) => { const on = k === i; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+      panes.forEach((p, k) => { p.hidden = k !== i; p.classList.toggle("is-on", k === i); });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => pick(i));
+      t.addEventListener("keydown", e => {
+        const n = tabs.length; let j = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % n;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + n) % n;
+        else if (e.key === "Home") j = 0; else if (e.key === "End") j = n - 1;
+        if (j !== null) { e.preventDefault(); pick(j, true); }
+      });
+    });
+  })();
+
+
+  /* ---------- real talk: one-tap answers, one open at a time ---------- */
+  (function () {
+    const btns = $$("#real .qbtn"); if (!btns.length) return;
+    function set(b, open) { b.setAttribute("aria-expanded", open); $("#" + b.getAttribute("aria-controls")).hidden = !open; }
+    btns.forEach(b => b.addEventListener("click", () => { const was = b.getAttribute("aria-expanded") === "true"; btns.forEach(o => set(o, false)); set(b, !was); }));
+  })();
+
+
+  /* ---------- tenant power moves: twelve ticks fill an illustrative reputation bar; nothing stored ---------- */
+  (function () {
+    const boxes = $$("#moves input"); if (!boxes.length) return;
+    const fill = $("#repfill"), num = $("#repn"), sec = $("#moves");
+    function update() {
+      const k = boxes.filter(b => b.checked).length;
+      fill.style.setProperty("--rep", ""); $("#rep").style.setProperty("--rep", (k / boxes.length).toFixed(3));
+      num.textContent = k; sec.classList.toggle("is-all", k === boxes.length);
+    }
+    boxes.forEach(b => b.addEventListener("change", update)); update();
+  })();
+
+
+  /* ---------- myth busters: ten real buttons; the hidden face is removed from the reading order ---------- */
+  (function () {
+    const cards = $$("#myths .fcard"); if (!cards.length) return;
+    function sync(c) {
+      const on = c.getAttribute("aria-pressed") === "true";
+      $(".front", c).setAttribute("aria-hidden", on); $(".back", c).setAttribute("aria-hidden", !on);
+      c.setAttribute("aria-label", on ? "Truth: " + $(".ft", c).textContent + " Press to turn back." : "Myth: " + $(".front b", c).textContent + " Press to see the truth.");
+    }
+    cards.forEach(c => { sync(c); c.addEventListener("click", () => { c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true"); sync(c); }); });
+  })();
+
+
+  /* ---------- jargon: live search across term and meaning, combined with an A to Z filter ---------- */
+  (function () {
+    const q = $("#jq"); if (!q) return;
+    const rows = $$("#jlist .jrow"), chips = $$("#jaz .az"), n = $("#jn"), none = $("#jnone");
+    let letter = "";
+    const orig = rows.map(r => ({ dt: $("dt", r).textContent, dd: $("dd", r).textContent }));
+    const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const hl = (t, v) => { if (!v) return esc(t); const i = t.toLowerCase().indexOf(v); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + v.length)) + "</mark>" + esc(t.slice(i + v.length)); };
+    function run() {
+      const v = q.value.trim().toLowerCase(); let k = 0;
+      rows.forEach((r, i) => {
+        const hit = (!letter || r.dataset.l === letter) && (!v || orig[i].dt.toLowerCase().includes(v) || orig[i].dd.toLowerCase().includes(v));
+        r.hidden = !hit; if (hit) k++;
+        $("dt", r).innerHTML = hl(orig[i].dt, v); $("dd", r).innerHTML = hl(orig[i].dd, v);
+      });
+      n.textContent = k; none.hidden = k !== 0;
+    }
+    q.addEventListener("input", run);
+    chips.forEach(c => c.addEventListener("click", () => { const on = c.getAttribute("aria-pressed") === "true"; chips.forEach(o => o.setAttribute("aria-pressed", "false")); letter = on ? "" : c.dataset.l; c.setAttribute("aria-pressed", !on); run(); }));
   })();
 
   /* ---------- reveals ---------- */
