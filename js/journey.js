@@ -73,6 +73,24 @@
   }
   $$(".tswitch button", TR).forEach(b => b.addEventListener("click", () => buildTrack(b.dataset.set)));
 
+
+  /* ---------- get ready and apply: tick lists, rings fill, nothing is stored or sent ---------- */
+  (function () {
+    const panels = $$("#ready .rpanel"), done = $("#rdone");
+    if (!panels.length) return;
+    function update() {
+      let all = true;
+      panels.forEach(pn => {
+        const boxes = $$("input", pn), n = boxes.length, k = boxes.filter(b => b.checked).length;
+        pn.style.setProperty("--rp", (k / n).toFixed(3)); $(".rn", pn).textContent = k + "/" + n;
+        pn.classList.toggle("is-done", k === n); if (k !== n) all = false;
+      });
+      done.textContent = all ? "Welcome home." : ""; done.classList.toggle("is-on", all);
+    }
+    $$("#ready input").forEach(b => b.addEventListener("change", update));
+    update();
+  })();
+
   /* ---------- reveals ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: .14, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal").forEach(el => io.observe(el));

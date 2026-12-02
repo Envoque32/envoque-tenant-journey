@@ -157,6 +157,50 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--butter);outline-off
 }
 @media (prefers-reduced-motion:reduce){.tline.ping::after{animation:none}}
 
+
+/* ---------- 4 GET READY TO RENT + HOW TO APPLY (two tick lists; the ring fills as you tick; nothing stored) ---------- */
+#ready{background:linear-gradient(180deg,#00352E 0%,var(--ivy-deep) 40%,var(--ivy) 100%);padding:clamp(84px,14vh,160px) var(--pad) clamp(72px,12vh,140px);position:relative}
+.rwrap{max-width:1500px;margin:0 auto;display:grid;gap:clamp(28px,5vh,56px);min-width:0}
+.rhead{display:grid;gap:clamp(10px,2vh,18px);min-width:0}
+/* widest unbreakable word FUNDAMENTALS = 12.91em (measured from Panchang Bold at -35 tracking) */
+.rhead h2{font-size:min(clamp(30px,6.4vw,118px),calc((100vw - 2 * var(--pad)) / 13.2))}
+.rhead h2 em{font-family:var(--f-e);font-weight:200;font-style:italic;text-transform:none;letter-spacing:-.04em;color:var(--butter)}
+.rlede{font-family:var(--f-e);font-weight:200;font-size:clamp(20px,2vw,32px);line-height:1.22;letter-spacing:-.015em;max-width:30ch;color:#fff}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:start}
+.rpanel{background:#00352E;border:1px solid rgba(255,255,255,.16);border-radius:clamp(18px,2vw,32px);padding:clamp(20px,3vw,48px);display:grid;gap:clamp(18px,3vh,30px);min-width:0;transition:border-color .5s,background .5s}
+.rpanel.alt{background:#0B5A4E}
+.rpanel.is-done{border-color:var(--butter)}
+.rtop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;min-width:0}
+/* widest words: GET READY 8.63em, TO RENT 6.54em (broken to two lines on purpose) */
+.rtop h3{font-size:min(clamp(24px,3.6vw,64px),calc((100vw - 2 * var(--pad) - 140px) / 9.2));line-height:1;min-width:0}
+.ring{position:relative;flex:0 0 clamp(64px,7vw,104px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rt{fill:none;stroke:rgba(255,255,255,.22);stroke-width:7}
+.ring .rf{fill:none;stroke:var(--butter);stroke-width:7;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--rp,0) * 100);transition:stroke-dashoffset .7s var(--ease)}
+.ring .rn{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(13px,1.3vw,20px)/1 var(--f-d);letter-spacing:-.03em;color:var(--butter)}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:clamp(10px,1.6vh,16px)}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,1.6vw,22px);align-items:start;cursor:pointer;padding:clamp(12px,1.6vh,18px) clamp(12px,1.4vw,20px);border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);transition:background .35s,border-color .35s,transform .35s var(--ease)}
+.chk:hover{background:rgba(255,255,255,.1);transform:translateX(4px)}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk .box{width:clamp(26px,2.4vw,34px);height:clamp(26px,2.4vw,34px);border-radius:50%;border:2px solid rgba(255,255,255,.7);display:grid;place-items:center;transition:background .35s,border-color .35s,transform .45s var(--ease);flex:none}
+.chk .box svg{width:70%;height:70%;fill:none;stroke:var(--ivy-ink);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .45s var(--ease) .05s}
+.chk input:checked~.box{background:var(--butter);border-color:var(--butter);transform:scale(1.08)}
+.chk input:checked~.box svg{stroke-dashoffset:0}
+.chk input:focus-visible~.box{outline:2px solid var(--butter);outline-offset:3px}
+.chk:has(input:checked){background:rgba(248,223,124,.1);border-color:rgba(248,223,124,.55)}
+.ct{display:grid;gap:6px;min-width:0}
+/* widest words in an item title: PRE-APPROVAL 12.11em, RESPECTFULLY 12.04em: cap each title to its own column */
+.ct b{font-size:min(clamp(15px,1.45vw,24px),calc((100vw - 2 * var(--pad) - 2 * clamp(20px,3vw,48px) - 2 * clamp(12px,1.4vw,20px) - clamp(26px,2.4vw,34px) - clamp(12px,1.6vw,22px)) / 12.6));line-height:1.1;color:#fff;overflow-wrap:anywhere}
+.chk:has(input:checked) .ct b{color:var(--butter)}
+.ct span:last-child{font-family:var(--f-b);font-size:var(--t-body);line-height:1.5;color:rgba(255,255,255,.92);overflow-wrap:anywhere}
+.rdone{min-height:1.4em;font-family:var(--f-e);font-weight:200;font-style:italic;font-size:clamp(24px,3vw,48px);line-height:1.1;letter-spacing:-.03em;color:var(--butter);opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rdone.is-on{opacity:1;transform:none}
+@media (max-width:900px){
+  .rgrid{grid-template-columns:minmax(0,1fr)}
+  .chk:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){.ring .rf,.chk,.chk .box,.chk .box svg,.rdone{transition:none}}
+
 /* ---------- end of stage ---------- */
 #end{background:var(--ivy-deep);padding:clamp(80px,14vh,160px) var(--pad);display:grid;gap:14px}
 #end .ivy{font-size:clamp(26px,3vw,46px)}
