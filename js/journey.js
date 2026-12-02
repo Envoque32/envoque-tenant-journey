@@ -37,6 +37,42 @@
   const BG = { meaning: [1, 3], welcome: [1, 5, 10] };
   pinned.forEach(p => { p.bgBeats = BG[p.sec.id] || []; });
 
+
+  /* ---------- tenancy track: two sets, same engine, each keeps the book's own words and order ---------- */
+  const SETS = {
+    six: [
+      ["Application confidence", "Apply like a LEGEND. We’ll guide you to present your best self."],
+      ["Approval & welcome", "Receive our Concierge Message and Welcome Kit."],
+      ["Key collection & move-in", "You’ll get a branded pack, your digital Quick-Start Guide, and day-one clarity."],
+      ["Living with Ènvoque", "Know your portal, your points of contact, and your power as a tenant."],
+      ["Lease renewal or vacate", "Choose your next chapter. We’ll support you either way."],
+      ["Exit like a legend", "Final inspection, digital reference, and a proper thank you."]
+    ],
+    eight: [
+      ["Apply & get approved", "Submit your ID, proof of income, and references. We’ll handle the rest with transparency."],
+      ["Pay holding deposit", "This temporarily secures your home while paperwork is finalised."],
+      ["Pay bond & sign lease", "Bond is lodged with NSW Rental Bond Board for protection."],
+      ["Receive entry condition report", "You’ll receive a detailed snapshot of the home’s condition. Protect yourself by reviewing it thoroughly."],
+      ["Move in & quick-start guide", "Your welcome pack includes essentials, contact info, and your tenant guide."],
+      ["Routine inspections", "Typically every 3 to 6 months, designed to support your tenancy, not stress you out."],
+      ["Lease review / renewal", "We’ll reach out in advance to offer clarity and options for your next step."],
+      ["Vacate or renew", "Whatever you decide, we’ll make the transition respectful and smooth."]
+    ]
+  };
+  const TR = $("#track"), tTrack = $("#ttrack"), tNum = $("#tnum"), tName = $("#tname"), tDots = $("#tdots"), tLine = $(".tline", TR);
+  let tSet = "six", tStops = [], tLast = -1;
+  function buildTrack(set) {
+    tSet = set; const arr = SETS[set];
+    tTrack.innerHTML = arr.map((a, i) => `<li class="tstop"><span class="tn">${String(i + 1).padStart(2, "0")}</span><h3 class="pan">${a[0]}</h3><p>${a[1]}</p></li>`).join("");
+    tDots.innerHTML = arr.map(() => "<i></i>").join("");
+    tStops = $$(".tstop", tTrack); tLast = -1;
+    $$(".tswitch button", TR).forEach(b => b.setAttribute("aria-selected", b.dataset.set === set ? "true" : "false"));
+    TR.style.height = (arr.length * 85 + 40) + "vh";
+    TR.dataset.count = arr.length;
+    if (typeof req === "function") req();
+  }
+  $$(".tswitch button", TR).forEach(b => b.addEventListener("click", () => buildTrack(b.dataset.set)));
+
   /* ---------- reveals ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: .14, rootMargin: "0px 0px -6% 0px" });
   $$(".reveal").forEach(el => io.observe(el));
@@ -60,6 +96,26 @@
     { const probe = 34; const onLight = LIGHT.some(el => { const r = el.getBoundingClientRect(); return r.top <= probe && r.bottom >= probe; });
       topbar.classList.toggle("is-light", onLight); rail.classList.toggle("is-light", onLight); }
 
+
+    /* tenancy track: dwell-and-glide. The track HOLDS each stop in view, then glides to the next, so the stop that is lit is always the stop on screen */
+    if (TR && tStops.length) {
+      const n = tStops.length, raw = sectionProgress(TR), mobile = innerWidth <= 900;
+      const seg = raw * (n - 1), i0 = Math.min(Math.max(n - 2, 0), Math.floor(seg)), f = seg - i0, HOLD = .3;
+      const t = clamp((f - HOLD) / (1 - 2 * HOLD)), e = t * t * t * (t * (t * 6 - 15) + 10);
+      const pos = n === 1 ? 0 : (raw >= 1 ? n - 1 : i0 + e);          /* 0 .. n-1, fractional while gliding */
+      /* a stop is lit only once it has ARRIVED (within 6 percent of a step of its resting place); while gliding nothing is lit, so no stage glows half off screen */
+      const near = Math.round(pos), arrived = Math.abs(pos - near) < .06, idx = arrived ? near : -1, pl = n === 1 ? 0 : pos / (n - 1);
+      TR.style.setProperty("--tp", pl.toFixed(4));
+      if (!mobile) {
+        const first = tStops[0].offsetLeft, step = n > 1 ? (tStops[n - 1].offsetLeft - first) / (n - 1) : 0;
+        tTrack.style.transform = `translate3d(${(-pos * step).toFixed(1)}px,0,0)`;
+      } else tTrack.style.transform = "";
+      if (idx !== tLast) {
+        tLast = idx; tStops.forEach((el, i) => el.classList.toggle("is-on", i === idx)); $$("i", tDots).forEach((d, i) => d.classList.toggle("is-on", i === idx));
+        if (idx > -1) { tNum.textContent = String(idx + 1).padStart(2, "0"); tName.textContent = SETS[tSet][idx][0]; tLine.classList.remove("ping"); void tLine.offsetWidth; tLine.classList.add("ping"); }
+      }
+    }
+
     /* pinned beats */
     pinned.forEach(P => {
       /* only the section currently on screen drives beats; the others switch every beat off (a section below the viewport clamps to progress 0 and would otherwise show its first beat underneath) */
@@ -79,6 +135,7 @@
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener("scroll", req, { passive: true });
   addEventListener("resize", () => { vh = innerHeight; req(); });
+  buildTrack("six");
   frame();
 
   /* ---------- smooth anchor nav ---------- */
